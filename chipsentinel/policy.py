@@ -3,8 +3,9 @@ import math, random
 from functools import lru_cache
 from .engine import alu
 
-@lru_cache(None)
+@lru_cache(None,typed=True)
 def vectors(seed=11,n=48):
+    if type(n) is not int or not 0<=n<=1024:raise ValueError('vector count must be an integer from 0 to 1024')
     rng=random.Random(seed); allv=[(a,b,s) for a in range(16) for b in range(16) for s in range(4)]; rng.shuffle(allv)
     corners=[(a,b,s) for a,b in ((0,0),(15,15),(0,15),(15,0),(5,10),(10,5)) for s in range(4)]
     return tuple((corners+[v for v in allv if v not in corners])[:n])
