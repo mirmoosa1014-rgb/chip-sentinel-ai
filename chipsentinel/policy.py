@@ -12,6 +12,10 @@ def vectors(seed=11,n=48):
 def table(family):
     c=alu(family); return tuple(tuple(c.evaluate(v,h) for v in vectors()) for h in c.hypotheses())
 def consistent(family,observations):
+    for observation in observations:
+        index=observation['index'];value=observation['observed']
+        if type(index) is not int or not 0<=index<len(vectors()):raise ValueError('observation index outside test corpus')
+        if type(value) is not int or not 0<=value<16:raise ValueError('observed output must be a 4-bit integer')
     t=table(family); return [i for i,row in enumerate(t) if all(row[o['index']]==o['observed'] for o in observations)]
 def recommend(family,candidates,used,policy='active',seed=0):
     if policy not in ('active','fixed','random'):raise ValueError('unknown test-selection policy')
