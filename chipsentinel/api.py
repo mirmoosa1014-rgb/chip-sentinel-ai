@@ -15,7 +15,7 @@ def diagnose(payload):
         cand=consistent(family,observations); idx=recommend(family,cand,[o['index'] for o in observations],policy,seed)
         vec=vectors()[idx]; observations.append({'index':idx,'vector':vec,'expected':c.evaluate(vec),'observed':c.evaluate(vec,hypotheses[hidden])}); history.append(len(consistent(family,observations)))
     cand=consistent(family,observations); ranking=rank(family,observations); ranks={r['index']:i+1 for i,r in enumerate(ranking)}
-    return {'circuit':c.json(),'seed':seed,'hidden':hypotheses[hidden].label(),'observations':observations,'remaining':len(cand),'history':history,'recommendation':vectors()[recommend(family,cand,[o['index'] for o in observations])] if budget<8 else None,'candidates':[{'id':h.label(),'consistent':i in cand,'rank':ranks[i],'score':next(r['score'] for r in ranking if r['index']==i)} for i,h in enumerate(hypotheses)],'equivalence_class':[h.label() for i,h in enumerate(hypotheses) if table(family)[i]==table(family)[hidden]],'truth_kind':'synthetic simulation'}
+    return {'circuit':c.json(),'seed':seed,'hidden':hypotheses[hidden].label(),'observations':observations,'remaining':len(cand),'history':history,'recommendation':vectors()[recommend(family,cand,[o['index'] for o in observations],policy,seed)] if budget<8 else None,'candidates':[{'id':h.label(),'consistent':i in cand,'rank':ranks[i],'score':next(r['score'] for r in ranking if r['index']==i)} for i,h in enumerate(hypotheses)],'equivalence_class':[h.label() for i,h in enumerate(hypotheses) if table(family)[i]==table(family)[hidden]],'truth_kind':'synthetic simulation'}
 
 # Optional FastAPI adapter. Portable fallback server is available via python -m chipsentinel.server.
 try:
