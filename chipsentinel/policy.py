@@ -39,7 +39,12 @@ def features(family,h,obs):
     gate=next((g for g in c.gates if g.id==fault.site),None)
     return [1,exact,distance,mismatch,float(fault.kind=='none'),len(gate.inputs)/5 if gate else 0,len(obs)/8]
 def episode(family,fault_index,budget=8,policy='active',seed=0):
-    c=alu(family); hidden=c.hypotheses()[fault_index]; obs=[]; sizes=[]
+    c=alu(family);hypotheses=c.hypotheses()
+    if type(fault_index) is not int or not 0<=fault_index<len(hypotheses):raise ValueError('fault index outside hypothesis catalog')
+    if type(budget) is not int or not 0<=budget<=len(vectors()):raise ValueError('budget outside available test corpus')
+    if type(seed) is not int or not 0<=seed<=100000:raise ValueError('seed must be an integer from 0 to 100000')
+    if policy not in ('active','fixed','random'):raise ValueError('unknown test-selection policy')
+    hidden=hypotheses[fault_index]; obs=[]; sizes=[]
     for step in range(budget):
         cand=consistent(family,obs); idx=recommend(family,cand,[o['index'] for o in obs],policy,seed)
         if idx is None: break
