@@ -54,9 +54,9 @@ class Circuit:
     def hypotheses(self): return [Fault()]+[Fault(g.id,k) for g in self.gates for k in ('stuck0','stuck1','invert','open')]
     def json(self): return {'version':1,'family':self.family,'width':4,'output':self.output,'gates':[{'id':g.id,'op':g.op,'inputs':g.inputs,'width':g.width} for g in self.gates]}
 
-@lru_cache(None)
+@lru_cache(None,typed=True)
 def alu(family=0):
-    if family not in range(8): raise ValueError('unknown circuit family')
+    if type(family) is not int or family not in range(8): raise ValueError('unknown circuit family')
     gates=[]
     # Each family changes the buffer topology, preserving ALU arithmetic.
     for p in ('a','b'):

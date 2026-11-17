@@ -9,7 +9,7 @@ def vectors(seed=11,n=48):
     rng=random.Random(seed); allv=[(a,b,s) for a in range(16) for b in range(16) for s in range(4)]; rng.shuffle(allv)
     corners=[(a,b,s) for a,b in ((0,0),(15,15),(0,15),(15,0),(5,10),(10,5)) for s in range(4)]
     return tuple((corners+[v for v in allv if v not in corners])[:n])
-@lru_cache(None)
+@lru_cache(None,typed=True)
 def table(family):
     c=alu(family); return tuple(tuple(c.evaluate(v,h) for v in vectors()) for h in c.hypotheses())
 def consistent(family,observations):
