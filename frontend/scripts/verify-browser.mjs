@@ -93,6 +93,23 @@ try{
   await download.saveAs(path.join(output,'transcript.json'));
   const transcript=JSON.parse(await readFile(path.join(output,'transcript.json'),'utf8'));assert.equal(transcript.seed,31);assert.equal(transcript.observations.length,4);record('JSON evidence download contains current episode');
 
+  let release;const pending=new Promise(resolve=>release=resolve);
+  await page.route('**/api/diagnose',async route=>{await pending;await route.continue()});
+  const requested=page.waitForRequest(r=>r.url().endsWith('/api/diagnose'));
+  await page.getByLabel('Episode seed').fill('32');await requested;
+  assert.equal(await page.getByRole('button',{name:'Export evidence .json'}).isDisabled(),true,'Old evidence must not export while a new episode is pending');
+  release();await settled();await page.unroute('**/api/diagnose');
+  const freshPending=page.waitForEvent('download');await page.getByRole('button',{name:'Export evidence .json'}).click();const fresh=await freshPending;
+  await fresh.saveAs(path.join(output,'fresh-transcript.json'));
+  assert.equal(JSON.parse(await readFile(path.join(output,'fresh-transcript.json'),'utf8')).seed,32);
+  await page.route('**/api/diagnose',route=>route.fulfill({status:503,contentType:'application/json',body:'{}'}));
+  await page.getByLabel('Episode seed').fill('33');
+  await page.waitForFunction(()=>document.querySelector('.run-state')?.textContent?.includes('Request failed'));
+  assert.equal(await page.getByRole('button',{name:'Export evidence .json'}).isDisabled(),true,'Failed episodes must not export the previous evidence');
+  await page.unroute('**/api/diagnose');await page.getByLabel('Episode seed').fill('31');await settled();
+  assert.equal(await page.getByRole('button',{name:'Export evidence .json'}).isDisabled(),false);
+  record('pending and failed episode export gating, current-seed transcript and recovery');
+
   await page.getByLabel('Netlist family').selectOption('7');await settled();
   await page.waitForFunction(()=>document.querySelector('.schematic .section-title p')?.textContent?.includes('alu-7'));
   await page.getByLabel('Episode seed').fill('17');await page.getByLabel('Episode seed').blur();await settled();

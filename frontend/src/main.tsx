@@ -75,18 +75,22 @@ function App() {
   const [data,setData]=useState<Data|null>(null), [paired,setPaired]=useState<Data|null>(null);
   const [seed,setSeed]=useState(31), [family,setFamily]=useState(6), [budget,setBudget]=useState(3);
   const [reveal,setReveal]=useState(false), [busy,setBusy]=useState(false), [error,setError]=useState('');
+  const [loadedKey,setLoadedKey]=useState('');
+  const requestKey=`${family}:${seed}:${budget}`;
+  const exportReady=!!data&&!busy&&!error&&loadedKey===requestKey;
   useEffect(()=>{
     const controller=new AbortController();setBusy(true);setError('');
     Promise.all(['active','fixed'].map(policy=>fetch('/api/diagnose',{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({family,seed,budget,policy}),signal:controller.signal
     }).then(r=>{if(!r.ok)throw Error('The simulation request failed.');return r.json()})))
-      .then(([a,b])=>{setData(a);setPaired(b)})
+      .then(([a,b])=>{if(!controller.signal.aborted){setData(a);setPaired(b);setLoadedKey(requestKey)}})
       .catch(e=>{if(e.name!=='AbortError')setError(String(e))})
       .finally(()=>{if(!controller.signal.aborted)setBusy(false)});
     return()=>controller.abort();
   },[family,seed,budget]);
   const download=()=>{
+    if(!exportReady)return;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
     a.download='chip-sentinel-transcript.json';a.click();URL.revokeObjectURL(a.href);
   };
@@ -95,7 +99,7 @@ function App() {
     <header className="masthead"><div className="index-mark">CS / 01 <span>Digital systems</span></div>
       <p>4-bit ALU · Synthetic diagnostic bench</p><span className="revision">V1.0 / LOCAL</span></header>
     <div className="title-row"><h1>ChipSentinel</h1><p>Fault localization<br/>Evidence before certainty.</p>
-      <div className="run-state" role="status">{busy?'Applying test vectors':'Observation set ready'}<span className="registration-rule"/></div></div>
+      <div className="run-state" role="status">{busy?'Applying test vectors':error?'Request failed':'Observation set ready'}<span className="registration-rule"/></div></div>
     <div className="bench">
       <aside className="settings">
         <h2><span>01</span> Test setup</h2>
@@ -104,7 +108,7 @@ function App() {
         <label>Episode seed<input type="number" min="0" max="100000" value={seed} onChange={e=>setSeed(Math.max(0,Math.min(100000,+e.target.value)))}/></label>
         <label className="budget-label">Evidence budget <output>{budget} / 8</output><input aria-label="Evidence budget" type="range" min="0" max="8" value={budget} onChange={e=>setBudget(+e.target.value)}/></label>
         <button className="run-test" disabled={budget===8||busy} onClick={()=>setBudget(Math.min(8,budget+1))}>Run next test <span>→</span></button>
-        <button className="export" onClick={download} disabled={!data}>Export evidence .json</button>
+        <button className="export" onClick={download} disabled={!exportReady}>Export evidence .json</button>
         <dl className="readouts">
           <div><dt>Active candidates</dt><dd>{data?.remaining??'—'}</dd></div>
           <div><dt>Fixed candidates</dt><dd>{paired?.remaining??'—'}</dd></div>
