@@ -9,7 +9,6 @@
 [![TypeScript 5.9](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
 [![3D Circuit Volume](https://img.shields.io/badge/3D-Interactive%20Graph-FF2E93?style=for-the-badge&logo=three.js&logoColor=white)](#workbench)
 [![Style Library: Swiss](https://img.shields.io/badge/Motion%20Style-Editorial%20Swiss-F59E0B?style=for-the-badge&logo=materialdesign&logoColor=white)](https://github.com/TheRollerBlader/motion-graphic-style-library)
-[![License: MIT](https://img.shields.io/badge/License-MIT-00C853?style=for-the-badge)](LICENSE)
 
 </div>
 
